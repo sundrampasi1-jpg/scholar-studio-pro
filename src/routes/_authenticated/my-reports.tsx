@@ -12,6 +12,16 @@ import { useEffect, useRef, useState } from "react";
 import { FileText, Clock, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/my-reports")({
+  head: () => ({
+    meta: [
+      { title: "My Reports — JK Academy" },
+      { name: "description", content: "Review your lesson problem reports and saved replies." },
+      { property: "og:title", content: "My Reports — JK Academy" },
+      { property: "og:description", content: "Review lesson problem reports and saved replies." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: MyReportsPage,
 });
 
@@ -50,6 +60,7 @@ function MyReportsPage() {
   const reports = useQuery({
     queryKey: ["my-lesson-reports", user?.id],
     enabled: !!user,
+    refetchOnMount: "always",
     queryFn: async () => {
       const { data, error } = await supabase
         .from("lesson_reports")

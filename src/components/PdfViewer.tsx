@@ -102,8 +102,11 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
     let zoomFrame = 0;
     let latestZoom = pinchZoomRef.current;
     const distance = (touches: TouchList) => {
-      const dx = touches[0].clientX - touches[1].clientX;
-      const dy = touches[0].clientY - touches[1].clientY;
+      const first = touches.item(0);
+      const second = touches.item(1);
+      if (!first || !second) return 0;
+      const dx = first.clientX - second.clientX;
+      const dy = first.clientY - second.clientY;
       return Math.hypot(dx, dy);
     };
     const findScrollableAncestor = (element: HTMLElement | null, axis: "x" | "y") => {
@@ -124,8 +127,11 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
     const onStart = (event: TouchEvent) => {
       if (event.touches.length === 2) {
         if (event.cancelable) event.preventDefault();
-        const midX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
-        const midY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+        const first = event.touches.item(0);
+        const second = event.touches.item(1);
+        if (!first || !second) return;
+        const midX = (first.clientX + second.clientX) / 2;
+        const midY = (first.clientY + second.clientY) / 2;
         const horizontal = findScrollableAncestor(containerRef.current, "x");
         const vertical = findScrollableAncestor(host, "y");
         // Disable browser scroll anchoring while the PDF content is being scaled;
@@ -336,7 +342,7 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
         if (!isFarAway) return;
         // Zero the backing store before removing the canvas so WebView can reclaim
         // the large GPU/bitmap allocation, then allow this page to render on return.
-        host.querySelectorAll("[data-canvas-host] canvas").forEach((canvas) => {
+        host.querySelectorAll<HTMLCanvasElement>("[data-canvas-host] canvas").forEach((canvas) => {
           canvas.width = 0;
           canvas.height = 0;
           canvas.remove();

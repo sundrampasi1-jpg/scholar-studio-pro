@@ -35,7 +35,7 @@ function ReelsPage() {
   });
 
   return (
-    <div className="fixed inset-0 z-40 bg-foreground">
+    <div className="fixed inset-x-0 top-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 bg-foreground md:bottom-0">
       <Link to="/dashboard" aria-label="Back" className="absolute left-3 top-3 z-50 rounded-full bg-background/20 p-2 text-background">
         <ArrowLeft className="h-5 w-5" />
       </Link>

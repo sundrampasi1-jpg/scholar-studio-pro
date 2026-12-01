@@ -381,6 +381,8 @@ const REPORT_REASONS = [
 
 function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => void }) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const askReportAi = useServerFn(replyLessonReportAi);
   const [reason, setReason] = useState<string>(REPORT_REASONS[0] ?? "Other");
   const [details, setDetails] = useState("");
@@ -400,11 +402,19 @@ function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => 
       toast.error(error.message);
       return;
     }
-    toast.success("Report sent. JK Academy AI is preparing a reply…");
+    await queryClient.invalidateQueries({ queryKey: ["my-lesson-reports", user.id] });
     onClose();
+    toast.success("Report submitted successfully.", {
+      description: "You can view it in My Reports.",
+      action: {
+        label: "My Reports",
+        onClick: () => { void navigate({ to: "/my-reports" }); },
+      },
+    });
     try {
       const result = await askReportAi({ data: { reportId: data.id } });
       if (!result.ok && "error" in result && result.error) toast.error(result.error);
+      else await queryClient.invalidateQueries({ queryKey: ["my-lesson-reports", user.id] });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "AI reply could not be generated.");
     } finally {
@@ -415,7 +425,7 @@ function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
       <div
-        className="w-full max-w-lg space-y-3 rounded-t-2xl bg-card p-4 sm:rounded-2xl"
+        className="mb-[calc(3.5rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] w-full max-w-lg space-y-3 overflow-y-auto rounded-t-2xl bg-card p-4 sm:rounded-2xl md:mb-0 md:max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -451,7 +461,7 @@ function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => 
           type="button"
           onClick={() => void submit()}
           disabled={sending}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-gold to-gold-deep font-semibold text-primary-foreground disabled:opacity-50"
+          className="sticky bottom-0 z-10 -mx-4 -mb-4 flex h-14 w-[calc(100%+2rem)] items-center justify-center gap-2 border-t border-border bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 font-semibold text-primary-foreground disabled:opacity-50"
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send report
         </button>
@@ -771,7 +781,7 @@ function LessonPage() {
               ref={videoRef}
               src={videoSrc}
               playsInline
-              preload="metadata"
+              preload="auto"
               onTouchEnd={(event) => {
                 lastTouchAtRef.current = Date.now();
                 const touch = event.changedTouches[0];
@@ -1071,7 +1081,6 @@ function LessonPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (!showPdf) videoRef.current?.pause();
                     setShowPdf((s) => !s);
                   }}
                   className="flex w-full items-center gap-3 px-4 py-3 text-left"
@@ -1108,10 +1117,7 @@ function LessonPage() {
             ) : null}
             {l.ai_pdf_url && (
               <div className="border-t border-gold/20">
-                <button type="button" onClick={() => {
-                  if (!showAiPdf) videoRef.current?.pause();
-                  setShowAiPdf((value) => !value);
-                }} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                <button type="button" onClick={() => setShowAiPdf((value) => !value)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-[10px] font-black text-emerald-800">PDF</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold">Teacher PDF · Hindi + English</span>

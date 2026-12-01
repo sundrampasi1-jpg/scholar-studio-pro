@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_video_pdf_jobs: {
+        Row: {
+          attempt_count: number
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          lesson_id: string
+          pdf_url: string | null
+          requested_by: string | null
+          source_video_url: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_count?: number
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          lesson_id: string
+          pdf_url?: string | null
+          requested_by?: string | null
+          source_video_url: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          lesson_id?: string
+          pdf_url?: string | null
+          requested_by?: string | null
+          source_video_url?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_video_pdf_jobs_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           body: string
@@ -22,6 +73,7 @@ export type Database = {
           id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           course_id?: string | null
@@ -73,6 +125,7 @@ export type Database = {
           updated_at: string
           upi_id: string | null
         }
+        ComputedFields: never
         Insert: {
           about?: string | null
           address?: string | null
@@ -138,6 +191,7 @@ export type Database = {
           start_date: string | null
           validity_days: number
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -175,6 +229,7 @@ export type Database = {
           position: number
           subject_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -208,6 +263,7 @@ export type Database = {
           max_uses: number
           used_count: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -241,6 +297,7 @@ export type Database = {
           thumbnail_url: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -273,6 +330,7 @@ export type Database = {
           selected_option: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           challenge_date: string
           created_at?: string
@@ -310,6 +368,7 @@ export type Database = {
           is_ai: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -348,6 +407,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           course_id?: string | null
@@ -392,6 +452,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           batch_id?: string | null
           course_id: string
@@ -442,6 +503,7 @@ export type Database = {
           parent_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           body: string
@@ -486,6 +548,7 @@ export type Database = {
           poll_id: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           label: string
@@ -516,6 +579,7 @@ export type Database = {
           poll_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -555,6 +619,7 @@ export type Database = {
           lesson_id: string
           question: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -588,6 +653,7 @@ export type Database = {
           lesson_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           course_id: string
@@ -623,8 +689,8 @@ export type Database = {
       }
       lesson_reports: {
         Row: {
-          ai_reply: string | null
           ai_replied_at: string | null
+          ai_reply: string | null
           created_at: string
           details: string | null
           id: string
@@ -633,9 +699,10 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          ai_reply?: string | null
           ai_replied_at?: string | null
+          ai_reply?: string | null
           created_at?: string
           details?: string | null
           id?: string
@@ -645,8 +712,8 @@ export type Database = {
           user_id: string
         }
         Update: {
-          ai_reply?: string | null
           ai_replied_at?: string | null
+          ai_reply?: string | null
           created_at?: string
           details?: string | null
           id?: string
@@ -667,42 +734,43 @@ export type Database = {
       }
       lessons: {
         Row: {
+          ai_pdf_source_url: string | null
+          ai_pdf_url: string | null
           chapter_id: string
           created_at: string
           description: string | null
           duration_minutes: number | null
           id: string
           is_published: boolean
-          ai_pdf_url: string | null
-          ai_pdf_source_url: string | null
           pdf_url: string | null
           position: number
           title: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
+          ai_pdf_source_url?: string | null
+          ai_pdf_url?: string | null
           chapter_id: string
           created_at?: string
           description?: string | null
           duration_minutes?: number | null
           id?: string
           is_published?: boolean
-          ai_pdf_url?: string | null
-          ai_pdf_source_url?: string | null
           pdf_url?: string | null
           position?: number
           title: string
           video_url?: string | null
         }
         Update: {
+          ai_pdf_source_url?: string | null
+          ai_pdf_url?: string | null
           chapter_id?: string
           created_at?: string
           description?: string | null
           duration_minutes?: number | null
           id?: string
           is_published?: boolean
-          ai_pdf_url?: string | null
-          ai_pdf_source_url?: string | null
           pdf_url?: string | null
           position?: number
           title?: string
@@ -733,6 +801,7 @@ export type Database = {
           teacher_name: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           batch_id?: string | null
           course_id?: string | null
@@ -790,6 +859,7 @@ export type Database = {
           subject_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           allow_download?: boolean
           chapter_id?: string | null
@@ -854,6 +924,7 @@ export type Database = {
           type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -879,31 +950,32 @@ export type Database = {
       payments: {
         Row: {
           amount: number
+          batch_id: string | null
           coupon_code: string | null
           course_id: string | null
           created_at: string
           discount: number
           id: string
+          paid_at: string | null
           provider: string
           provider_ref: string | null
-          paid_at: string | null
-          batch_id: string | null
           renewal_of: string | null
           screenshot_url: string | null
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
+          batch_id?: string | null
           coupon_code?: string | null
           course_id?: string | null
           created_at?: string
           discount?: number
           id?: string
+          paid_at?: string | null
           provider?: string
           provider_ref?: string | null
-          paid_at?: string | null
-          batch_id?: string | null
           renewal_of?: string | null
           screenshot_url?: string | null
           status?: string
@@ -911,15 +983,15 @@ export type Database = {
         }
         Update: {
           amount?: number
+          batch_id?: string | null
           coupon_code?: string | null
           course_id?: string | null
           created_at?: string
           discount?: number
           id?: string
+          paid_at?: string | null
           provider?: string
           provider_ref?: string | null
-          paid_at?: string | null
-          batch_id?: string | null
           renewal_of?: string | null
           screenshot_url?: string | null
           status?: string
@@ -927,10 +999,24 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "payments_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "batches"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "payments_course_id_fkey"
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_renewal_of_fkey"
+            columns: ["renewal_of"]
+            isOneToOne: false
+            referencedRelation: "payments"
             referencedColumns: ["id"]
           },
         ]
@@ -944,6 +1030,7 @@ export type Database = {
           id: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -976,6 +1063,7 @@ export type Database = {
           solution: string | null
           test_id: string
         }
+        ComputedFields: never
         Insert: {
           correct_option?: string
           id?: string
@@ -1021,6 +1109,7 @@ export type Database = {
           reel_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           body: string
@@ -1053,6 +1142,7 @@ export type Database = {
           reel_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           reel_id: string
@@ -1081,6 +1171,7 @@ export type Database = {
           title: string
           video_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1104,6 +1195,7 @@ export type Database = {
           name: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           id?: string
@@ -1136,6 +1228,7 @@ export type Database = {
           sender_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1158,7 +1251,7 @@ export type Database = {
       }
       test_attempts: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           correct_count: number
           id: string
           score: number
@@ -1168,8 +1261,9 @@ export type Database = {
           user_id: string
           wrong_count: number
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           correct_count?: number
           id?: string
           score?: number
@@ -1180,7 +1274,7 @@ export type Database = {
           wrong_count?: number
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           correct_count?: number
           id?: string
           score?: number
@@ -1211,6 +1305,7 @@ export type Database = {
           title: string
           total_marks: number
         }
+        ComputedFields: never
         Insert: {
           course_id?: string | null
           created_at?: string
@@ -1248,6 +1343,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1267,6 +1363,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      has_active_course_access: {
+        Args: { _course_id: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

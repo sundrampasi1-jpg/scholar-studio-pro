@@ -427,6 +427,14 @@ function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => 
           </button>
         </div>
         <p className="text-xs text-muted-foreground">Tell us what went wrong in this lesson.</p>
+        <button
+          type="button"
+          onClick={() => void submit()}
+          disabled={sending}
+          className="sticky top-0 z-10 flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-gold to-gold-deep font-semibold text-primary-foreground shadow-lg disabled:opacity-50"
+        >
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send report
+        </button>
         <div className="grid grid-cols-1 gap-1.5">
           {REPORT_REASONS.map((r) => (
             <button
@@ -447,14 +455,7 @@ function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => 
           placeholder="Optional details…"
           className="w-full resize-none rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-gold-deep"
         />
-        <button
-          type="button"
-          onClick={() => void submit()}
-          disabled={sending}
-          className="sticky bottom-0 flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-gold to-gold-deep font-semibold text-primary-foreground shadow-lg disabled:opacity-50"
-        >
-          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send report
-        </button>
+
       </div>
     </div>
   );

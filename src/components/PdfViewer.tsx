@@ -61,12 +61,15 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
         // If progressive/range loading stalls on a mobile WebView, fall back to
         // one normal download and pass the bytes directly to PDF.js.
         let doc: any;
+        let rangeTimer = 0;
         try {
           doc = await Promise.race([
             loadingTask.promise,
-            new Promise((_, reject) => window.setTimeout(() => reject(new Error("PDF range loading timed out")), 15000)),
+            new Promise((_, reject) => {
+              rangeTimer = window.setTimeout(() => reject(new Error("PDF range loading timed out")), 15000);
+            }),
           ]);
-        } catch (loadError) {
+        } catch {
           if (cancelled) return;
           try { await loadingTask.destroy(); } catch {}
           const controller = new AbortController();
@@ -81,6 +84,8 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
           } finally {
             window.clearTimeout(abortTimer);
           }
+        } finally {
+          if (rangeTimer) window.clearTimeout(rangeTimer);
         }
         if (cancelled) {
           await doc.destroy();

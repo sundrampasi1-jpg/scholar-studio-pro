@@ -413,9 +413,9 @@ function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
       <div
-        className="w-full max-w-lg space-y-3 rounded-t-2xl bg-card p-4 sm:rounded-2xl"
+        className="max-h-[calc(100dvh-16px)] w-full max-w-lg space-y-3 overflow-y-auto overscroll-contain rounded-t-2xl bg-card p-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -451,7 +451,7 @@ function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => 
           type="button"
           onClick={() => void submit()}
           disabled={sending}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-gold to-gold-deep font-semibold text-primary-foreground disabled:opacity-50"
+          className="sticky bottom-0 flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-gold to-gold-deep font-semibold text-primary-foreground shadow-lg disabled:opacity-50"
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send report
         </button>
@@ -1084,10 +1084,7 @@ function LessonPage() {
               <div>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (!showPdf) videoRef.current?.pause();
-                    setShowPdf((s) => !s);
-                  }}
+                  onClick={() => setShowPdf((s) => !s)}
                   className="flex w-full items-center gap-3 px-4 py-3 text-left"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-[10px] font-black text-destructive">
@@ -1122,10 +1119,7 @@ function LessonPage() {
             ) : null}
             {l.ai_pdf_url && (
               <div className="border-t border-gold/20">
-                <button type="button" onClick={() => {
-                  if (!showAiPdf) videoRef.current?.pause();
-                  setShowAiPdf((value) => !value);
-                }} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                <button type="button" onClick={() => setShowAiPdf((value) => !value)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-[10px] font-black text-emerald-800">PDF</span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold">Teacher PDF · Hindi + English</span>

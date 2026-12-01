@@ -58,7 +58,30 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
           disableStream: false,
           disableAutoFetch: false,
         });
-        const doc = await loadingTask.promise;
+        // If progressive/range loading stalls on a mobile WebView, fall back to
+        // one normal download and pass the bytes directly to PDF.js.
+        let doc: any;
+        try {
+          doc = await Promise.race([
+            loadingTask.promise,
+            new Promise((_, reject) => window.setTimeout(() => reject(new Error("PDF range loading timed out")), 15000)),
+          ]);
+        } catch (loadError) {
+          if (cancelled) return;
+          try { await loadingTask.destroy(); } catch {}
+          const controller = new AbortController();
+          const abortTimer = window.setTimeout(() => controller.abort(), 45000);
+          try {
+            const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+            if (!response.ok) throw new Error("PDF request failed: " + response.status);
+            const bytes = await response.arrayBuffer();
+            if (cancelled) return;
+            loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes) });
+            doc = await loadingTask.promise;
+          } finally {
+            window.clearTimeout(abortTimer);
+          }
+        }
         if (cancelled) {
           await doc.destroy();
           return;

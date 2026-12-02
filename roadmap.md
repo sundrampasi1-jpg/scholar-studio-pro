@@ -1,21 +1,16 @@
-# JK Academy — build roadmap
+# JK Academy — current request
 
-## Done
-- Core student/admin LMS, authentication, courses, tests, live-class schedules, notes, doubts, chat, payments, reels, daily challenge, and PWA
-- Existing report, lesson comment, offline lesson download, and LiveKit implementation work remains scoped to user requests
+## Scope
+- [ ] Add an admin AI video generator using only already-configured Gemini/API credentials; do not add a paid provider.
+- [ ] Keep generated content unpublished in its selected lesson until admin approval.
+- [ ] Make Report Problem submission action consistently visible and usable above student bottom navigation.
+- [ ] Resolve the AI PDF open failure only if possible without changing the protected PDF viewer or PDF generation code; otherwise report the blocker.
+- [ ] Verify available tests and current preview/build diagnostics; do not publish.
 
-## Current request
-- [ ] Keep lesson video playing while standard/AI PDFs open and switch back cleanly
-- [ ] Improve lesson video start/buffering behavior without changing AI PDF generation
-- [ ] Confirm lesson reports are saved and visible in My Reports
-- [ ] Keep report submit and Reel comment send actions above mobile navigation
-- [ ] Verify affected flows and leave the app unpublished
+## Protection
+- Do not modify `src/lib/video-to-pdf.functions.ts`, AI PDF generation logic, or `src/components/PdfViewer.tsx`.
+- Leave login, database, courses, and unrelated features unchanged.
 
-## Deferred (outside this request)
-- Repair report AI retry behavior and other preview type errors outside the affected files
-- Add compact admin lesson comments/replies management
-- Add batch validity, expiry enforcement, verified renewal, and payment history controls
-- Add provider-backed LiveKit studio, student classroom, class chat, teacher responses, and attendance
-
-## External setup
-- LiveKit server credentials required after secure room/token endpoints are ready
+## Blockers
+- The AI PDF loading/error UI is emitted by the protected PDF viewer; its fix may require permission to change that file.
+- The user is choosing whether the generator should produce narrated slide/diagram lessons or AI-generated video clips.

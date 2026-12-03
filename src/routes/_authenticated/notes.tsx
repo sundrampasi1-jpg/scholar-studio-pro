@@ -60,7 +60,7 @@ function NotesPage() {
       }
 
       if (storagePath !== null || !/^https?:\/\//i.test(raw)) {
-        let path = storagePath ?? raw.split("?")[0].replace(/^\/+/, "");
+        let path = storagePath ?? (raw.split("?")[0] ?? raw).replace(/^\/+/, "");
         try { path = decodeURIComponent(path); } catch { /* Keep the original storage path if it is already decoded. */ }
         path = path.replace(/^\/+/, "");
         const { data, error } = await supabase.storage.from("media").createSignedUrl(path, 3600);

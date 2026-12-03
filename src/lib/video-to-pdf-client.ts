@@ -116,7 +116,7 @@ export async function buildVideoNotesPdf(notes: Notes, lessonTitle: string): Pro
     const englishAlt = normalized.match(/(?:^|\n)\s*(?:English|अंग्रेज़ी)\s*[:：-]\s*([\s\S]*?)(?=\n\s*हिंदी\s*[:：-]|$)/i)?.[1]?.trim();
     if (devanagari || englishAlt) return (language === "hi" ? devanagari : englishAlt) || "";
     const slashParts = text.split(/\s+\/\s+/);
-    if (slashParts.length === 2) return slashParts[language === "hi" ? 0 : 1].trim();
+    if (slashParts.length === 2) return (slashParts[language === "hi" ? 0 : 1] ?? text).trim();
     return text;
   };
 
@@ -131,7 +131,7 @@ export async function buildVideoNotesPdf(notes: Notes, lessonTitle: string): Pro
     "जामुनिया": "Jamunia", "जामुनिया नदी": "Jamunia River", "सोन": "Son",
     "चंबल": "Chambal", "बेतवा": "Betwa", "रूस": "Russia", "ब्रिटेन": "Britain",
     "अमेरिका": "America", "फ्रांस": "France", "झारखंड": "Jharkhand",
-    "पश्चिम बंगाल": "West Bengal", "बिहार": "Bihar", "छोटा नागपुर पठार": "Chota Nagpur Plateau",
+    "पश्चिम बंगाल": "West Bengal", "बिहार": "Bihar",
     "तिलैया बांध": "Tilaiya Dam", "मैथन बांध": "Maithon Dam", "पंचेत हिल बांध": "Panchet Hill Dam",
   };
   const renderOption = (value: string, language: "hi" | "en") => {

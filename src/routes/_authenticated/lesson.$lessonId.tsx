@@ -461,7 +461,7 @@ function LessonReport({ lessonId, onClose }: { lessonId: string; onClose: () => 
           type="button"
           onClick={() => void submit()}
           disabled={sending}
-          className="sticky bottom-0 z-10 -mx-4 -mb-4 flex h-14 w-[calc(100%+2rem)] items-center justify-center gap-2 border-t border-border bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 font-semibold text-primary-foreground disabled:opacity-50"
+          className="sticky bottom-0 z-10 -mx-4 -mb-4 flex h-14 w-[calc(100%+2rem)] items-center justify-center gap-2 border-t border-border bg-primary px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 font-semibold text-primary-foreground disabled:opacity-50"
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send report
         </button>

@@ -306,6 +306,11 @@ function CourseDetail() {
                 </Button>
               )}
             </div>
+          ) : enrollment.data?.expires_at && enrollmentExpiry !== null && enrollmentExpiry <= Date.now() ? (
+            <div className="surface-card space-y-2 border border-red-200 p-4">
+              <p className="font-extrabold text-red-700">BATCH EXPIRED</p>
+              <p className="text-sm text-muted-foreground">Your batch access ended on {new Date(enrollment.data.expires_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}. Contact the institute to renew access.</p>
+            </div>
           ) : checkoutState === "open" && upiId ? (
             <div className="overflow-hidden rounded-2xl border shadow-lg">
               {/* Branded header — trustworthy, bank-grade look */}

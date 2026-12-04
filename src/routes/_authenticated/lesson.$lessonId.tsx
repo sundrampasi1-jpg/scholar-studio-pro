@@ -599,17 +599,10 @@ function LessonPage() {
     if (videoRef.current) videoRef.current.playbackRate = value;
   };
 
+  // Resolution is a property of the encoded source, not the rendered player size.
+  // Keep the video frame dimensions fixed when the user changes the quality preference.
   const applyQuality = (h: number) => {
     setQuality(h);
-    const video = videoRef.current;
-    if (!video) return;
-    if (h === 0) {
-      video.style.height = "";
-      video.style.width = "";
-    } else {
-      video.style.height = `${h}px`;
-      video.style.width = "100%";
-    }
     setSettingsOpen(false);
   };
 
@@ -782,6 +775,7 @@ function LessonPage() {
               src={videoSrc}
               playsInline
               preload="auto"
+              fetchPriority="high"
               onTouchEnd={(event) => {
                 lastTouchAtRef.current = Date.now();
                 const touch = event.changedTouches[0];

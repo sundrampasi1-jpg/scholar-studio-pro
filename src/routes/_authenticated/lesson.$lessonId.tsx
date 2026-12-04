@@ -599,17 +599,10 @@ function LessonPage() {
     if (videoRef.current) videoRef.current.playbackRate = value;
   };
 
+  // Resolution is a property of the encoded source, not the rendered player size.
+  // Keep the video frame dimensions fixed when the user changes the quality preference.
   const applyQuality = (h: number) => {
     setQuality(h);
-    const video = videoRef.current;
-    if (!video) return;
-    if (h === 0) {
-      video.style.height = "";
-      video.style.width = "";
-    } else {
-      video.style.height = `${h}px`;
-      video.style.width = "100%";
-    }
     setSettingsOpen(false);
   };
 
@@ -840,7 +833,12 @@ function LessonPage() {
                 if (quality) applyQuality(quality);
               }}
               onDurationChange={(event) => setDuration(event.currentTarget.duration || 0)}
-              onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
+              onTimeUpdate={(event) => {
+                // Avoid re-rendering the full lesson screen for every fractional
+                // timeupdate event; the visible seek/time UI only needs 1-second precision.
+                const second = Math.floor(event.currentTarget.currentTime);
+                setCurrent((previous) => previous === second ? previous : second);
+              }}
               onEnded={() => setPlaying(false)}
               className="h-full w-full object-contain"
             />

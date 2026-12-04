@@ -775,7 +775,6 @@ function LessonPage() {
               src={videoSrc}
               playsInline
               preload="auto"
-              fetchPriority="high"
               onTouchEnd={(event) => {
                 lastTouchAtRef.current = Date.now();
                 const touch = event.changedTouches[0];

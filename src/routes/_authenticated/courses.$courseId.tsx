@@ -236,8 +236,6 @@ function CourseDetail() {
             <LoadingState />
           ) : isExpired ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-semibold text-red-800">Your batch has expired. Lessons, notes, tests and class materials are locked.</div>
-          ) : structure.isLoading ? (
-            <LoadingState />
           ) : (structure.data ?? []).length === 0 ? (
             <EmptyState title="Content coming soon" description="No subjects have been added yet." />
           ) : (

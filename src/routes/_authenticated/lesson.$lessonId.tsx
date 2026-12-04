@@ -603,13 +603,8 @@ function LessonPage() {
     setQuality(h);
     const video = videoRef.current;
     if (!video) return;
-    if (h === 0) {
-      video.style.height = "";
-      video.style.width = "";
-    } else {
-      video.style.height = `${h}px`;
-      video.style.width = "100%";
-    }
+    // Only one source file exists, so never resize the player; be honest about it.
+    if (h !== 0 && (!nativeH || h !== nativeH)) toast.info(`Only ${nativeH ? `${nativeH}p` : "the original"} source is available; playing original quality.`);
     setSettingsOpen(false);
   };
 
@@ -829,7 +824,7 @@ function LessonPage() {
                 if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
                 feedbackTimerRef.current = window.setTimeout(() => setSeekFeedback(null), 650);
               }}
-              style={{ touchAction: "manipulation" }}
+              style={{ touchAction: "manipulation", transform: "translateZ(0)", willChange: "transform" }}
               onPlay={() => { setPlaying(true); setShowControls(true); }}
               onPause={() => { setPlaying(false); setShowControls(true); }}
               onLoadedMetadata={(event) => {
@@ -837,7 +832,6 @@ function LessonPage() {
                 setDuration(el.duration || 0);
                 el.playbackRate = speed;
                 setNativeH(el.videoHeight || 0);
-                if (quality) applyQuality(quality);
               }}
               onDurationChange={(event) => setDuration(event.currentTarget.duration || 0)}
               onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}

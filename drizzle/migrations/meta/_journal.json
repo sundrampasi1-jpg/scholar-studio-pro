@@ -92,6 +92,13 @@
       "when": 1793880001000,
       "tag": "0012_staff_delete_chat_and_doubt_replies",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796395982607,
+      "tag": "0013_batch_end_date_access",
+      "breakpoints": true
     }
   ]
 }

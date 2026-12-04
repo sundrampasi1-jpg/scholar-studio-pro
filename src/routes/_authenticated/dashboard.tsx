@@ -21,6 +21,13 @@ const GOLD = "#E7D6A9";
 const LIGHT_SAGE = "#D9E5D8";
 const TEXT_PRIMARY = "#263D33";
 const TEXT_SECONDARY = "#73776E";
+
+function hasBatchExpired(endDate?: string | null) {
+  if (!endDate) return false;
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  return endDate < today;
+}
 function Dashboard() {
   const { user } = useAuth();
   const uid = user?.id;
@@ -123,12 +130,14 @@ function Dashboard() {
               {(enrollments.data ?? []).map((enrollment) => (
                 <div key={enrollment.id} className="rounded-xl border-2 border-white bg-white px-3 py-2 text-black shadow-sm">
                   <p className="text-[11px] font-extrabold uppercase tracking-wide">
-                    {enrollment.batches?.name ?? enrollment.courses?.title ?? "My batch"} · BATCH EXPIRY
+                    {enrollment.batches?.name ?? enrollment.courses?.title ?? "My batch"} · {hasBatchExpired(enrollment.batches?.end_date) || (!!enrollment.expires_at && new Date(enrollment.expires_at) <= new Date()) ? "BATCH EXPIRED" : "BATCH EXPIRY"}
                   </p>
                   <p className="mt-0.5 text-sm font-black">
                     {enrollment.status === "suspended"
                       ? "ACCESS PAUSED BY INSTITUTE"
-                      : enrollment.expires_at
+                      : hasBatchExpired(enrollment.batches?.end_date) || (!!enrollment.expires_at && new Date(enrollment.expires_at) <= new Date())
+                        ? "BATCH EXPIRED · ACCESS BLOCKED"
+                        : enrollment.expires_at
                         ? new Date(enrollment.expires_at).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })
                         : enrollment.courses?.is_free
                           ? "NO EXPIRY · FREE COURSE"
@@ -217,12 +226,17 @@ function Dashboard() {
           <div className="grid gap-4 md:grid-cols-2">
             {(enrollments.data ?? []).map(function (enrollment, index) {
               const itemProgress = progress.data ? progress.data[index] : undefined;
+              const batchExpired = hasBatchExpired(enrollment.batches?.end_date) || (!!enrollment.expires_at && new Date(enrollment.expires_at) <= new Date());
               return (
                 <div key={enrollment.id} className="surface-card p-4 shadow-sm">
                   <h3 style={{ color: TEXT_PRIMARY }} className="font-semibold">{enrollment.courses?.title}</h3>
                   {enrollment.status === "suspended" ? (
                     <div className="mt-2 inline-flex items-center rounded-lg border-2 border-red-700 bg-red-50 px-3 py-1.5 text-xs font-bold text-black">
                       ACCESS PAUSED BY INSTITUTE
+                    </div>
+                  ) : batchExpired ? (
+                    <div className="mt-2 inline-flex items-center rounded-lg border-2 border-red-700 bg-red-50 px-3 py-1.5 text-xs font-extrabold text-red-800">
+                      BATCH EXPIRED · ACCESS BLOCKED
                     </div>
                   ) : enrollment.expires_at ? (
                     <div className="mt-2 inline-flex items-center rounded-lg border-2 border-[#263238] bg-white px-3 py-1.5 text-xs font-bold text-black shadow-sm">
@@ -243,9 +257,7 @@ function Dashboard() {
                   <Progress value={itemProgress ? itemProgress.percent : 0} className="mt-3" />
                   <div className="mt-3 flex items-center justify-between">
                     <span style={{ color: SAGE }} className="text-sm font-semibold">{itemProgress ? itemProgress.percent : 0}%</span>
-                    <Button asChild size="sm" variant="outline">
-                      <Link to="/courses/$courseId" params={{ courseId: enrollment.course_id }}>Open</Link>
-                    </Button>
+                    {batchExpired ? <span className="text-xs font-bold text-red-700">Access blocked</span> : <Button asChild size="sm" variant="outline"><Link to="/courses/$courseId" params={{ courseId: enrollment.course_id }}>Open</Link></Button>}
                   </div>
                 </div>
               );

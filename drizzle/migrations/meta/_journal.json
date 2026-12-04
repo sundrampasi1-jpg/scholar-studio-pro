@@ -97,7 +97,14 @@
       "idx": 13,
       "version": "7",
       "when": 1796395982607,
-      "tag": "0013_batch_end_date_access",
+      "tag": "0016_batch_end_date_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796396087887,
+      "tag": "0017_free_course_no_expiry_bypass",
       "breakpoints": true
     }
   ]

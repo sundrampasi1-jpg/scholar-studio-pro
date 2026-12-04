@@ -232,7 +232,9 @@ function CourseDetail() {
       <div className="grid gap-6 lg:grid-cols-3">
         {isExpired && <div className="lg:col-span-3 rounded-xl border-2 border-red-700 bg-red-50 px-4 py-3 text-sm font-extrabold text-red-800">BATCH EXPIRED · COURSE CONTENT ACCESS BLOCKED</div>}
         <div className="lg:col-span-2">
-          {isExpired ? (
+          {enrollment.isLoading || structure.isLoading ? (
+            <LoadingState />
+          ) : isExpired ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-semibold text-red-800">Your batch has expired. Lessons, notes, tests and class materials are locked.</div>
           ) : structure.isLoading ? (
             <LoadingState />

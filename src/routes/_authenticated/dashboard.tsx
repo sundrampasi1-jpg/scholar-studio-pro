@@ -128,11 +128,13 @@ function Dashboard() {
                   <p className="mt-0.5 text-sm font-black">
                     {enrollment.status === "suspended"
                       ? "ACCESS PAUSED BY INSTITUTE"
-                      : enrollment.expires_at
-                        ? new Date(enrollment.expires_at).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })
-                        : enrollment.courses?.is_free
-                          ? "NO EXPIRY · FREE COURSE"
-                          : "EXPIRY NOT SET · CONTACT ADMIN"}
+                      : enrollment.expires_at && new Date(enrollment.expires_at).getTime() <= Date.now()
+                        ? "BATCH EXPIRED"
+                        : enrollment.expires_at
+                          ? new Date(enrollment.expires_at).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })
+                          : enrollment.courses?.is_free
+                            ? "NO EXPIRY · FREE COURSE"
+                            : "EXPIRY NOT SET · CONTACT ADMIN"}
                   </p>
                 </div>
               ))}
@@ -223,6 +225,10 @@ function Dashboard() {
                   {enrollment.status === "suspended" ? (
                     <div className="mt-2 inline-flex items-center rounded-lg border-2 border-red-700 bg-red-50 px-3 py-1.5 text-xs font-bold text-black">
                       ACCESS PAUSED BY INSTITUTE
+                    </div>
+                  ) : enrollment.expires_at && new Date(enrollment.expires_at).getTime() <= Date.now() ? (
+                    <div className="mt-2 inline-flex items-center rounded-lg border-2 border-red-700 bg-red-50 px-3 py-1.5 text-xs font-bold text-black">
+                      BATCH EXPIRED
                     </div>
                   ) : enrollment.expires_at ? (
                     <div className="mt-2 inline-flex items-center rounded-lg border-2 border-[#263238] bg-white px-3 py-1.5 text-xs font-bold text-black shadow-sm">

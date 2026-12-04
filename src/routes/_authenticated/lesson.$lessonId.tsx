@@ -833,7 +833,12 @@ function LessonPage() {
                 if (quality) applyQuality(quality);
               }}
               onDurationChange={(event) => setDuration(event.currentTarget.duration || 0)}
-              onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
+              onTimeUpdate={(event) => {
+                // Avoid re-rendering the full lesson screen for every fractional
+                // timeupdate event; the visible seek/time UI only needs 1-second precision.
+                const second = Math.floor(event.currentTarget.currentTime);
+                setCurrent((previous) => previous === second ? previous : second);
+              }}
               onEnded={() => setPlaying(false)}
               className="h-full w-full object-contain"
             />

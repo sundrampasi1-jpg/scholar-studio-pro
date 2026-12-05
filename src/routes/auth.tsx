@@ -79,17 +79,65 @@ function AuthPage() {
 
       if (cameFromGoogle) setResolvingGoogle(true);
 
-      const attempts = 25;
-      const intervalMs = 150;
-
-      for (let i = 0; i < attempts; i++) {
-        const { data } = await supabase.auth.getSession();
+      // The Lovable OAuth broker can return tokens in the callback URL.
+      // Restore them explicitly if Supabase's automatic URL detection did not.
+      if (cameFromGoogle) {
+        // Let Supabase finish its built-in callback handling before attempting
+        // the explicit fallback, to avoid exchanging the same refresh token twice.
+        const { data: restored } = await supabase.auth.getSession();
         if (cancelled) return;
-
-        if (data.session) {
+        if (restored.session) {
           localStorage.removeItem("jk_google_pending");
           navigate({ href: target(), replace: true });
           return;
+        }
+
+        const queryTokens = new URLSearchParams(window.location.search);
+        const hashTokens = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const accessToken = hashTokens.get("access_token") ?? queryTokens.get("access_token");
+        const refreshToken = hashTokens.get("refresh_token") ?? queryTokens.get("refresh_token");
+
+        if (accessToken && refreshToken) {
+          const { error: tokenError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (cancelled) return;
+          if (tokenError) {
+            console.error("[JK Academy] Could not restore OAuth callback tokens:", tokenError);
+            localStorage.removeItem("jk_google_pending");
+            setResolvingGoogle(false);
+            setError("Google sign-in returned, but the session could not be saved. Please try again.");
+            return;
+          }
+          localStorage.removeItem("jk_google_pending");
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+          navigate({ href: target(), replace: true });
+          return;
+        }
+      }
+
+      // Preview auth storage can take several seconds to restore a session
+      // from the Lovable editor broker. Keep listening while that completes.
+      const attempts = 60;
+      const intervalMs = 500;
+
+      for (let i = 0; i < attempts; i++) {
+        try {
+          const { data, error: sessionError } = await supabase.auth.getSession();
+          if (sessionError) {
+            console.warn("[JK Academy] Waiting for Google session:", sessionError.message);
+          }
+          if (cancelled) return;
+
+          if (data.session) {
+            localStorage.removeItem("jk_google_pending");
+            navigate({ href: target(), replace: true });
+            return;
+          }
+        } catch (sessionError) {
+          console.warn("[JK Academy] Google session is not ready yet:", sessionError);
+          if (cancelled) return;
         }
 
         if (i < attempts - 1) {
@@ -107,7 +155,7 @@ function AuthPage() {
         );
 
         setError(
-          "Google sign-in didn't complete, and returned no error details — this points to the OAuth redirect/config, not the app. Please tap Continue with Google again.",
+          "Google sign-in could not restore your session. Please try Continue with Google again.",
         );
       }
     }

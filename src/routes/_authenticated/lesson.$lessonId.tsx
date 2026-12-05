@@ -692,7 +692,7 @@ function LessonPage() {
       toast.error("No video to download for this lesson.");
       return;
     }
-    const mediaPath = getMediaPath(l.video_url);
+    const mediaPath = getMediaPath(l.video_url || "");
     if (!mediaPath) {
       toast.error("Only uploaded lecture videos can be saved for offline viewing.");
       return;

@@ -785,7 +785,7 @@ function LessonPage() {
                   else toast.error("Video source could not be loaded. Please report this lesson.");
                   return;
                 }
-                const mediaPath = getMediaPath(l.video_url);
+                const mediaPath = getMediaPath(l.video_url || "");
                 if (mediaPath) {
                   void supabase.storage.from("media").createSignedUrl(mediaPath, 60 * 60).then(({ data, error }) => {
                     if (!error && data?.signedUrl) {

@@ -149,7 +149,11 @@ function AuthPage() {
 
       const msg = result.error.message ?? "";
 
-      setError(msg || "Google sign-in failed. No error details were returned.");
+      setError(
+        /cancel|closed/i.test(msg)
+          ? "Google sign-in was cancelled. Tap Continue with Google to try again."
+          : msg || "Google sign-in failed.",
+      );
 
       return;
     }

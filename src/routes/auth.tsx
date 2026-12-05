@@ -79,6 +79,34 @@ function AuthPage() {
 
       if (cameFromGoogle) setResolvingGoogle(true);
 
+      // The Lovable OAuth broker can return tokens in the callback URL.
+      // Restore them explicitly if Supabase's automatic URL detection did not.
+      if (cameFromGoogle) {
+        const queryTokens = new URLSearchParams(window.location.search);
+        const hashTokens = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const accessToken = hashTokens.get("access_token") ?? queryTokens.get("access_token");
+        const refreshToken = hashTokens.get("refresh_token") ?? queryTokens.get("refresh_token");
+
+        if (accessToken && refreshToken) {
+          const { error: tokenError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (cancelled) return;
+          if (tokenError) {
+            console.error("[JK Academy] Could not restore OAuth callback tokens:", tokenError);
+            localStorage.removeItem("jk_google_pending");
+            setResolvingGoogle(false);
+            setError("Google sign-in returned, but the session could not be saved. Please try again.");
+            return;
+          }
+          localStorage.removeItem("jk_google_pending");
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+          navigate({ href: target(), replace: true });
+          return;
+        }
+      }
+
       // Preview auth storage can take several seconds to restore a session
       // from the Lovable editor broker. Keep listening while that completes.
       const attempts = 60;

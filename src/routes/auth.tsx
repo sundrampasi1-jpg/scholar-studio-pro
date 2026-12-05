@@ -82,6 +82,16 @@ function AuthPage() {
       // The Lovable OAuth broker can return tokens in the callback URL.
       // Restore them explicitly if Supabase's automatic URL detection did not.
       if (cameFromGoogle) {
+        // Let Supabase finish its built-in callback handling before attempting
+        // the explicit fallback, to avoid exchanging the same refresh token twice.
+        const { data: restored } = await supabase.auth.getSession();
+        if (cancelled) return;
+        if (restored.session) {
+          localStorage.removeItem("jk_google_pending");
+          navigate({ href: target(), replace: true });
+          return;
+        }
+
         const queryTokens = new URLSearchParams(window.location.search);
         const hashTokens = new URLSearchParams(window.location.hash.replace(/^#/, ""));
         const accessToken = hashTokens.get("access_token") ?? queryTokens.get("access_token");

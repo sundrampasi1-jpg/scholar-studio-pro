@@ -40,17 +40,18 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
     activeRenders.current = 0;
 
     let loadingTask: any;
+    let fallbackController: AbortController | null = null;
     (async () => {
+      let pdfjs: any;
       try {
-        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+        pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
         // Bundle the worker with the app so PDF rendering does not depend on a third-party CDN.
         pdfjs.GlobalWorkerOptions.workerSrc = new URL(
           "pdfjs-dist/legacy/build/pdf.worker.min.mjs",
           import.meta.url
         ).toString();
 
-        // Let PDF.js request byte ranges progressively instead of downloading the
-        // entire document into memory before the first page can appear.
+        // First try progressive byte-range loading for fast first-page display.
         loadingTask = pdfjs.getDocument({
           url,
           rangeChunkSize: 262144,
@@ -58,7 +59,24 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
           disableStream: false,
           disableAutoFetch: false,
         });
-        const doc = await loadingTask.promise;
+        let doc: any;
+        try {
+          doc = await loadingTask.promise;
+        } catch (rangeError) {
+          if (cancelled) return;
+          console.warn("PDF range loading failed; retrying as a regular download.", rangeError);
+          try { await loadingTask.destroy(); } catch {}
+          fallbackController = new AbortController();
+          const response = await fetch(url, { cache: "no-store", signal: fallbackController.signal });
+          if (!response.ok) throw new Error("PDF request failed (" + response.status + ").");
+          const bytes = await response.arrayBuffer();
+          if (!bytes.byteLength) throw new Error("The PDF file is empty.");
+          if (cancelled) return;
+          // Some storage/CDN links do not serve PDF.js byte-range requests correctly.
+          // Retry with the complete file so the PDF still opens on mobile WebViews.
+          loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes) });
+          doc = await loadingTask.promise;
+        }
         if (cancelled) {
           await doc.destroy();
           return;
@@ -80,6 +98,7 @@ export function PdfViewer({ url, className }: { url: string; className?: string 
 
     return () => {
       cancelled = true;
+      fallbackController?.abort();
       renderTasks.current.forEach((task) => {
         try { task.cancel(); } catch {}
       });

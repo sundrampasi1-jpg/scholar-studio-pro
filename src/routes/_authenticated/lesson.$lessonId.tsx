@@ -834,7 +834,12 @@ function LessonPage() {
                 setNativeH(el.videoHeight || 0);
               }}
               onDurationChange={(event) => setDuration(event.currentTarget.duration || 0)}
-              onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
+              onTimeUpdate={(event) => {
+                const time = event.currentTarget.currentTime;
+                // Avoid forcing a React render on every media timeupdate event.
+                // The player itself remains native; the timeline only needs 1-second precision.
+                setCurrent((previous) => Math.floor(previous) === Math.floor(time) ? previous : time);
+              }}
               onEnded={() => setPlaying(false)}
               className="h-full w-full object-contain"
             />

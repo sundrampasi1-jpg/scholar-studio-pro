@@ -115,7 +115,7 @@ function CourseDetail() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("enrollments")
-        .select("*")
+        .select("*, batches(end_date, name)")
         .eq("user_id", user!.id)
         .eq("course_id", courseId)
         .maybeSingle();
@@ -220,16 +220,22 @@ function CourseDetail() {
 
   const c = course.data;
   const isFree = c.is_free || Number(c.price) === 0;
-  const isExpired = !!enrollment.data?.expires_at && new Date(enrollment.data.expires_at) <= new Date();
-  const isEnrolled = !!enrollment.data && !isExpired && (isFree || (enrollment.data.status === "active" && !!enrollment.data.expires_at && new Date(enrollment.data.expires_at) > new Date()));
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  const batchEndDate = enrollment.data?.batches?.end_date;
+  const isExpired = (!!enrollment.data?.expires_at && new Date(enrollment.data.expires_at) <= now) || (!!batchEndDate && batchEndDate < today);
+  const isEnrolled = !!enrollment.data && enrollment.data.status === "active" && !isExpired && (isFree || (!!enrollment.data.expires_at && new Date(enrollment.data.expires_at) > now));
   const price = Number(c.price);
 
   return (
     <StudentShell title={c.title} subtitle={c.description ?? undefined}>
       <div className="grid gap-6 lg:grid-cols-3">
+        {isExpired && <div className="lg:col-span-3 rounded-xl border-2 border-red-700 bg-red-50 px-4 py-3 text-sm font-extrabold text-red-800">BATCH EXPIRED · COURSE CONTENT ACCESS BLOCKED</div>}
         <div className="lg:col-span-2">
-          {structure.isLoading ? (
+          {enrollment.isLoading || structure.isLoading ? (
             <LoadingState />
+          ) : isExpired ? (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-semibold text-red-800">Your batch has expired. Lessons, notes, tests and class materials are locked.</div>
           ) : (structure.data ?? []).length === 0 ? (
             <EmptyState title="Content coming soon" description="No subjects have been added yet." />
           ) : (

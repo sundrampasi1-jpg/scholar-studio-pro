@@ -79,6 +79,32 @@ function AuthPage() {
 
       if (cameFromGoogle) setResolvingGoogle(true);
 
+      // Full-page Google sign-in: the Lovable broker sends the minted tokens
+      // back to this page in the URL. If automatic URL detection did not turn
+      // them into a session (it requires extra implicit-grant fields), set the
+      // session explicitly, as the Lovable helper does for the popup flow.
+      if (cameFromGoogle) {
+        const { data: existing } = await supabase.auth.getSession();
+        if (cancelled) return;
+        if (!existing.session) {
+          const qs = new URLSearchParams(window.location.search);
+          const hs = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+          const access_token = hs.get("access_token") ?? qs.get("access_token");
+          const refresh_token = hs.get("refresh_token") ?? qs.get("refresh_token");
+          if (access_token && refresh_token) {
+            window.history.replaceState(null, document.title, window.location.pathname);
+            const { error: setErr } = await supabase.auth.setSession({ access_token, refresh_token });
+            if (cancelled) return;
+            if (setErr) {
+              localStorage.removeItem("jk_google_pending");
+              setResolvingGoogle(false);
+              setError(`Google sign-in failed: ${setErr.message}`);
+              return;
+            }
+          }
+        }
+      }
+
       const attempts = 25;
       const intervalMs = 150;
 
@@ -103,7 +129,7 @@ function AuthPage() {
 
         console.error(
           "[JK Academy] Returned from Google with no session and no error param.",
-          { href: window.location.href },
+          { path: window.location.pathname, hashKeys: [...new URLSearchParams(window.location.hash.replace(/^#/, "")).keys()], queryKeys: [...new URLSearchParams(window.location.search).keys()] },
         );
 
         setError(

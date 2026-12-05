@@ -29,12 +29,34 @@ export function EmptyState({
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const message = error instanceof Error ? error.message : "Something went wrong.";
+  const errorRecord =
+    error && typeof error === "object"
+      ? (error as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown })
+      : null;
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof errorRecord?.message === "string"
+        ? errorRecord.message
+        : typeof error === "string"
+          ? error
+          : "An unknown error occurred.";
+  const diagnostics = [
+    typeof errorRecord?.details === "string" ? errorRecord.details : null,
+    typeof errorRecord?.hint === "string" ? errorRecord.hint : null,
+    typeof errorRecord?.code === "string" ? `Code: ${errorRecord.code}` : null,
+  ].filter(Boolean);
+
   return (
     <div className="surface-card flex flex-col items-center gap-2 px-6 py-10 text-center">
       <WifiOff className="h-7 w-7 text-destructive" />
       <p className="font-medium">Couldn't load this</p>
-      <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
+      <p className="max-w-sm break-words text-sm text-muted-foreground">{message}</p>
+      {diagnostics.length > 0 && (
+        <p className="max-w-sm break-words text-xs text-muted-foreground">
+          {diagnostics.join(" · ")}
+        </p>
+      )}
       {onRetry && (
         <button
           onClick={onRetry}

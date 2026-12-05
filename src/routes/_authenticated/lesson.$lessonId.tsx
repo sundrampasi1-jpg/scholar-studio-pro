@@ -497,7 +497,9 @@ function LessonPage() {
   const [nativeH, setNativeH] = useState(0);
   const [quality, setQuality] = useState(0); // 0 = auto/source
   const [cachedUrl, setCachedUrl] = useState<string | null>(null);
-  const [cacheReady, setCacheReady] = useState(false);
+  const [cachePlaybackFailed, setCachePlaybackFailed] = useState(false);
+  const [refreshedVideoUrl, setRefreshedVideoUrl] = useState<string | null>(null);
+  const [buffering, setBuffering] = useState(false);
   const [savedOffline, setSavedOffline] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [showPolls, setShowPolls] = useState(false);
@@ -551,27 +553,23 @@ function LessonPage() {
     if (clickToggleTimerRef.current !== null) window.clearTimeout(clickToggleTimerRef.current);
   }, []);
 
-  // Resolve the offline source before mounting the player, so its src never
-  // switches underneath a Play action on slower mobile devices.
+  // Keep network playback as the primary source so the browser can stream/range-fetch
+  // the original file. Use the saved blob only when the network source fails.
   useEffect(() => {
     let url: string | null = null;
     let cancelled = false;
-    async function load() {
-      try {
-        const blob = await getCachedMedia(lessonId);
-        if (blob && !cancelled) {
-          url = URL.createObjectURL(blob);
-          setCachedUrl(url);
-          setSavedOffline(true);
-        }
-      } finally {
-        if (!cancelled) setCacheReady(true);
+    setCachedUrl(null);
+    setCachePlaybackFailed(false);
+    setRefreshedVideoUrl(null);
+    setBuffering(false);
+    setSavedOffline(isDownloaded(lessonId));
+    void getCachedMedia(lessonId).then((blob) => {
+      if (blob && !cancelled) {
+        url = URL.createObjectURL(blob);
+        setCachedUrl(url);
+        setSavedOffline(true);
       }
-    }
-    void load().catch(() => {
-      if (!cancelled) setCacheReady(true);
-    });
-    if (isDownloaded(lessonId)) setSavedOffline(true);
+    }).catch(() => {});
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
@@ -694,7 +692,7 @@ function LessonPage() {
       toast.error("No video to download for this lesson.");
       return;
     }
-    const mediaPath = getMediaPath(l.video_url);
+    const mediaPath = getMediaPath(l.video_url || "");
     if (!mediaPath) {
       toast.error("Only uploaded lecture videos can be saved for offline viewing.");
       return;
@@ -749,7 +747,7 @@ function LessonPage() {
   const next = idx >= 0 && idx < order.length - 1 ? order[idx + 1] : null;
   const embed = l.video_url ? embedUrl(l.video_url) : null;
   const completed = !!myProgress.data?.completed;
-  const videoSrc = cacheReady ? (cachedUrl ?? l.video_url) : null;
+  const videoSrc = refreshedVideoUrl ?? (cachePlaybackFailed && cachedUrl ? cachedUrl : l.video_url);
   const qualities = QUALITIES.filter((q) => !nativeH || q <= nativeH);
 
   const playerElement = l.video_url ? (
@@ -777,6 +775,36 @@ function LessonPage() {
               src={videoSrc}
               playsInline
               preload="auto"
+              onWaiting={() => setBuffering(true)}
+              onCanPlay={() => setBuffering(false)}
+              onPlaying={() => { setBuffering(false); setPlaying(true); }}
+              onError={() => {
+                setBuffering(false);
+                if (refreshedVideoUrl) {
+                  if (cachedUrl && !cachePlaybackFailed) setCachePlaybackFailed(true);
+                  else toast.error("Video source could not be loaded. Please report this lesson.");
+                  return;
+                }
+                const mediaPath = getMediaPath(l.video_url);
+                if (mediaPath) {
+                  void supabase.storage.from("media").createSignedUrl(mediaPath, 60 * 60).then(({ data, error }) => {
+                    if (!error && data?.signedUrl) {
+                      setRefreshedVideoUrl(data.signedUrl);
+                    } else if (cachedUrl) {
+                      setCachePlaybackFailed(true);
+                    } else {
+                      toast.error("Video link expired or unavailable. Please report this lesson.");
+                    }
+                  }).catch(() => {
+                    if (cachedUrl) setCachePlaybackFailed(true);
+                    else toast.error("Video could not be loaded. Check your connection and try again.");
+                  });
+                } else if (cachedUrl) {
+                  setCachePlaybackFailed(true);
+                } else {
+                  toast.error("Video could not be loaded. Check your connection and try again.");
+                }
+              }}
               onTouchEnd={(event) => {
                 lastTouchAtRef.current = Date.now();
                 const touch = event.changedTouches[0];
@@ -861,6 +889,12 @@ function LessonPage() {
                 ? <Pause className="h-8 w-8 fill-white text-white" />
                 : <Play className="ml-1 h-8 w-8 fill-white text-white" />}
             </button>
+          )}
+
+          {buffering && (
+            <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+              <Loader2 className="h-9 w-9 animate-spin text-white drop-shadow-lg" />
+            </div>
           )}
 
           {seekFeedback && (

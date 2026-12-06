@@ -639,6 +639,9 @@ function LessonPage() {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
   });
 
   const courseId = lesson.data?.chapters?.subjects?.course_id ?? null;
@@ -647,6 +650,9 @@ function LessonPage() {
     queryKey: ["lesson-order", courseId],
     enabled: !!courseId,
     queryFn: () => fetchCourseLessonIds(courseId!),
+    retry: 2,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
   });
 
   const myProgress = useQuery({
@@ -661,7 +667,20 @@ function LessonPage() {
         .maybeSingle();
       return data;
     },
+    retry: 2,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
   });
+
+  useEffect(() => {
+    const handleOnline = () => {
+      void lesson.refetch();
+      void siblings.refetch();
+      void myProgress.refetch();
+    };
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, [lesson.refetch, siblings.refetch, myProgress.refetch]);
 
   const save = useMutation({
     mutationFn: async (completed: boolean) => {
@@ -776,7 +795,7 @@ function LessonPage() {
               ref={videoRef}
               src={videoSrc}
               playsInline
-              preload="auto"
+              preload="metadata"
               onTouchEnd={(event) => {
                 lastTouchAtRef.current = Date.now();
                 const touch = event.changedTouches[0];
@@ -839,6 +858,10 @@ function LessonPage() {
                 // Avoid forcing a React render on every media timeupdate event.
                 // The player itself remains native; the timeline only needs 1-second precision.
                 setCurrent((previous) => Math.floor(previous) === Math.floor(time) ? previous : time);
+              }}
+              onError={() => {
+                setPlaying(false);
+                toast.error("Video could not load. Check your connection and try again.");
               }}
               onEnded={() => setPlaying(false)}
               className="h-full w-full object-contain"

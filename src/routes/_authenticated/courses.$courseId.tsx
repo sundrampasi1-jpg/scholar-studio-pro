@@ -107,6 +107,9 @@ function CourseDetail() {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
   });
 
   const enrollment = useQuery({
@@ -122,6 +125,9 @@ function CourseDetail() {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnReconnect: true,
+    refetchOnWindowFocus: true,
   });
 
   const progress = useQuery({
@@ -234,6 +240,13 @@ function CourseDetail() {
         <div className="lg:col-span-2">
           {enrollment.isLoading || structure.isLoading ? (
             <LoadingState />
+          ) : structure.error || enrollment.error ? (
+            <ErrorState
+              error={structure.error ?? enrollment.error}
+              onRetry={() => {
+                void Promise.all([structure.refetch(), enrollment.refetch()]);
+              }}
+            />
           ) : isExpired ? (
             <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-semibold text-red-800">Your batch has expired. Lessons, notes, tests and class materials are locked.</div>
           ) : (structure.data ?? []).length === 0 ? (
